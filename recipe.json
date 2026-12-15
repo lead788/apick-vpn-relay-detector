@@ -1,0 +1,79 @@
+{
+  "id": "apick-vpn-relay-detector",
+  "bin": "vpn-relay-detector",
+  "title": "VPN·중계 접속 탐지",
+  "description": "IP 목록 중 VPN·중계 접속·토르를 쓴 접속을 골라 표시합니다. 부정 가입 점검용입니다.",
+  "usage": "<파일.txt|값...>",
+  "input": {
+    "type": "lines",
+    "normalize": "ip"
+  },
+  "options": [],
+  "steps": [
+    {
+      "id": "main",
+      "endpoint": "/rest/ip_intel",
+      "params": {
+        "ip": "{input}"
+      }
+    }
+  ],
+  "columns": [
+    {
+      "name": "VPN",
+      "path": [
+        "privacy.is_vpn"
+      ],
+      "fmt": "yn"
+    },
+    {
+      "name": "중계접속",
+      "path": [
+        "privacy.is_proxy"
+      ],
+      "fmt": "yn"
+    },
+    {
+      "name": "토르",
+      "path": [
+        "privacy.is_tor"
+      ],
+      "fmt": "yn"
+    },
+    {
+      "name": "호스팅",
+      "path": [
+        "privacy.is_hosting"
+      ],
+      "fmt": "yn"
+    }
+  ],
+  "flags": [
+    {
+      "label": "우회 접속 의심",
+      "when": [
+        {
+          "col": "VPN",
+          "op": "eq",
+          "value": "Y"
+        }
+      ]
+    },
+    {
+      "label": "중계 접속 의심",
+      "when": [
+        {
+          "col": "중계접속",
+          "op": "eq",
+          "value": "Y"
+        }
+      ]
+    }
+  ],
+  "summary": [
+    {
+      "type": "flagged",
+      "title": "우회 접속 의심"
+    }
+  ]
+}
